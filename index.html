@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سجلاتي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#F1F1EB;color:#2F3E46}
+button{cursor:pointer;border:none;border-radius:8px}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#52796F;color:#fff}
+.topbar h2{font-size:19px}
+#menuBtn{font-size:22px;padding:5px 12px;background:#CAD2C5;color:#2F3E46}
+.main{padding:20px;text-align:center}
+.main h1{margin-bottom:25px;color:#354F52}
+.grid{display:flex;flex-direction:column;gap:15px}
+.app-btn{display:flex;align-items:center;gap:15px;padding:20px;background:#fff;text-align:right;font-size:18px;font-weight:bold;color:#2F3E46;width:100%;border:1px solid #CAD2C5}
+.app-btn span.icon{font-size:22px;width:48px;height:48px;background:#E9EDE6;color:#52796F;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.login-warning{display:none;background:#FFF3CD;border:1px solid #FFD966;color:#7A5A00;padding:12px 14px;border-radius:10px;margin-top:18px;font-size:14px;line-height:1.6;font-weight:bold}
+.login-warning.show{display:block}
+.login-warning a{color:#52796F;text-decoration:underline;cursor:pointer}
+.page{display:none;padding:10px}
+.page.active{display:block}
+.top-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.back{padding:8px 14px;background:#CAD2C5;color:#2F3E46}
+.date-btn{padding:8px 14px;background:#fff;border:1px solid #CAD2C5;color:#2F3E46}
+.page h3{font-size:20px;margin-bottom:10px;color:#354F52}
+.date-filter{display:none;background:#fff;border:1px solid #CAD2C5;border-radius:8px;padding:12px;margin-bottom:12px}
+.date-filter.show{display:block}
+.date-filter label{font-size:13px;color:#52796F}
+.date-filter input{width:100%;padding:10px;margin:5px 0 10px;border:1px solid #CAD2C5;border-radius:8px}
+.filter-actions{display:flex;gap:8px}
+.filter-actions button{flex:1;padding:10px}
+.apply-btn{background:#52796F;color:#fff}
+.clear-btn{background:#E9EDE6;color:#2F3E46}
+.search-row{display:flex;gap:6px;margin-bottom:10px;align-items:center}
+.search-row input{flex:1;min-width:0;padding:11px;border:1px solid #CAD2C5;outline:none;font-size:15px;background:#fff;color:#2F3E46;border-radius:8px}
+.search-row button{padding:11px 12px;font-size:14px;white-space:nowrap}
+.icon-btn{width:42px;height:42px;min-width:42px;display:flex;align-items:center;justify-content:center;font-size:19px;padding:0}
+#edit-bankak,#edit-fawry,#edit-mycashi{background:#84A98C;color:#fff}
+.save-btn,.cancel-btn{display:none}
+.save-btn.show,.cancel-btn.show{display:flex}
+.save-btn{background:#52796F;color:#fff;padding:11px 14px}
+.cancel-btn{background:#E9EDE6;color:#2F3E46;padding:11px 14px}
+.add-btn{background:#354F52;color:#fff;display:flex}
+.table-wrap{overflow:hidden;background:#fff;border-radius:8px;border:1px solid #E9EDE6;width:100%}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid #E9EDE6;padding:6px 3px;text-align:center;font-size:12.5px;overflow:hidden}
+th{background:#E9EDE6;color:#354F52}
+th:nth-child(1){width:12%}
+th:nth-child(2){width:28%}
+th:nth-child(3){width:30%}
+th:nth-child(4){width:30%}
+th.del-col{width:15%}
+td input{width:100%;min-width:0;border:none;outline:none;text-align:center;background:transparent;font-size:12.5px;color:#2F3E46;padding:2px}
+td input[type="date"]{font-size:11px}
+td input:disabled{color:#2F3E46;opacity:1}
+tr.new-row td{background:#F0F7F0}
+.del-btn{background:#E76F51;color:#fff;padding:5px 6px;border-radius:6px;font-size:12px;width:100%}
+.no-data{text-align:center;padding:15px;color:#888;font-size:14px;display:none}
+.sidebar{position:fixed;top:0;right:-260px;width:260px;height:100%;background:#fff;transition:0.3s;padding:0;z-index:100;display:flex;flex-direction:column}
+.sidebar.open{right:0}
+.sidebar-top{padding:20px 15px 15px;text-align:center;background:#F1F1EB;border-bottom:1px solid #E9EDE6}
+.sidebar-avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#CAD2C5;display:block;margin:0 auto 10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.15);font-size:40px;line-height:90px;color:#52796F}
+.sidebar-name{font-size:17px;font-weight:bold;color:#354F52}
+.sidebar-sub{font-size:12px;color:#888;margin-top:3px}
+.sidebar-menu{padding:15px;flex:1}
+.sidebar-menu button{display:block;width:100%;padding:12px;margin-bottom:10px;text-align:right;background:#F1F1EB;color:#2F3E46}
+.sidebar-bottom{padding:15px;border-top:1px solid #E9EDE6}
+.sidebar-bottom button{width:100%;padding:12px}
+.btn-login{background:#52796F;color:#fff !important}
+.btn-logout{background:#E76F51;color:#fff !important}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.25);display:none;z-index:90}
+.overlay.show{display:block}
+.modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;width:90%;max-width:340px;display:none;z-index:200;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.2);text-align:center}
+.modal.show{display:block}
+.modal h3{color:#52796F;margin-bottom:10px}
+.modal p{font-size:15px;line-height:1.6;margin-bottom:15px;color:#2F3E46}
+.modal input{width:100%;padding:10px;margin:10px 0;border:1px solid #CAD2C5;border-radius:8px;text-align:right}
+.modal button{width:100%;padding:11px;margin-top:5px;background:#52796F;color:#fff}
+.modal .row-btns{display:flex;gap:8px}
+.modal .row-btns button{flex:1}
+.modal .btn-no{background:#E9EDE6;color:#2F3E46}
+.modal .btn-yes{background:#E76F51;color:#fff}
+.profile-full{position:fixed;inset:0;background:#F1F1EB;z-index:120;display:none;overflow-y:auto}
+.profile-full.show{display:block}
+.profile-full-top{background:#52796F;color:#fff;padding:15px;display:flex;align-items:center;gap:10px}
+.profile-full-top h3{flex:1}
+.profile-full-top button{background:#fff;color:#2F3E46;padding:8px 14px}
+.profile-full-body{padding:20px;text-align:center}
+.profile-full-avatar{width:130px;height:130px;border-radius:50%;object-fit:cover;background:#CAD2C5;display:block;margin:10px auto;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:60px;line-height:130px;color:#52796F}
+.profile-field{background:#fff;border:1px solid #CAD2C5;border-radius:8px;padding:15px;margin:15px 0;text-align:right}
+.profile-field label{font-size:13px;color:#52796F;display:block;margin-bottom:6px}
+.profile-field input{width:100%;padding:11px;border:1px solid #CAD2C5;border-radius:8px;font-size:16px}
+.btn-change-photo{background:#E9EDE6;color:#2F3E46;padding:10px 16px;margin-top:10px}
+.btn-save-profile{background:#52796F;color:#fff;width:100%;padding:13px;margin-top:10px;font-size:16px}
+.login-full{position:fixed;inset:0;background:#F1F1EB;z-index:130;display:none;overflow-y:auto}
+.login-full.show{display:block}
+.login-full-top{background:#52796F;color:#fff;padding:15px;display:flex;align-items:center;gap:10px}
+.login-full-top h3{flex:1;text-align:center}
+.login-full-top button{background:#fff;color:#2F3E46;padding:8px 14px}
+.login-full-body{padding:25px 20px;max-width:400px;margin:0 auto}
+.login-logo{width:80px;height:80px;border-radius:20px;background:#52796F;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;margin:10px auto 15px}
+.login-full-body h2{text-align:center;color:#354F52;margin-bottom:5px}
+.login-full-body p.sub{text-align:center;color:#888;font-size:14px;margin-bottom:20px}
+.login-field{background:#fff;border:1px solid #CAD2C5;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.login-field label{font-size:13px;color:#52796F;display:block;margin-bottom:6px}
+.login-field input{width:100%;border:none;outline:none;font-size:16px;background:transparent}
+.btn-login-main{width:100%;background:#52796F;color:#fff;padding:14px;font-size:16px;font-weight:bold;margin-top:5px}
+.forgot-link{display:block;text-align:center;color:#52796F;font-size:14px;margin:14px 0;text-decoration:none;background:none}
+.divider{display:flex;align-items:center;gap:10px;color:#999;font-size:13px;margin:18px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#CAD2C5}
+.btn-google{width:100%;background:#fff;border:1px solid #CAD2C5;color:#2F3E46;padding:13px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-google span.g{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#4285F4;font-size:14px}
+.login-note{text-align:center;font-size:12px;color:#999;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="topbar"><h2>سجلاتي</h2><button id="menuBtn">☰</button></div>
+
+<div id="home" class="main">
+  <h1>اختر التطبيق</h1>
+  <div class="grid">
+    <button class="app-btn" onclick="openApp('bankak')"><span class="icon">ب</span> بنكك</button>
+    <button class="app-btn" onclick="openApp('fawry')"><span class="icon">ف</span> فوري</button>
+    <button class="app-btn" onclick="openApp('mycashi')"><span class="icon">م</span> ماي كاشي</button>
+  </div>
+  <div id="loginWarning" class="login-warning">⚠️ لن يتم حفظ البيانات في السحابة ما لم يتم تسجيل الدخول<br><a onclick="openLoginFull()">اضغط هنا لتسجيل الدخول</a></div>
+</div>
+
+<!-- بنكك -->
+<div id="page-bankak" class="page">
+  <div class="top-row"><button class="back" onclick="goHome()">← رجوع</button><button class="date-btn" onclick="toggleDateFilter('bankak')">📅 تحديد التاريخ</button></div>
+  <h3>بنكك</h3>
+  <div id="date-filter-bankak" class="date-filter">
+    <label>من</label><input type="date" id="from-bankak">
+    <label>إلى</label><input type="date" id="to-bankak">
+    <div class="filter-actions"><button class="apply-btn" onclick="applyDateFilter('bankak')">عرض السجلات</button><button class="clear-btn" onclick="clearDateFilter('bankak')">مسح الفلتر</button></div>
+  </div>
+  <div class="search-row">
+    <input id="search-bankak" type="text" inputmode="numeric" placeholder="بحث" oninput="this.value=this.value.replace(/[^0-9]/g,'');searchTable('bankak',this.value)">
+    <button id="edit-bankak" class="icon-btn" onclick="enterEdit('bankak')">✎</button>
+    <button id="add-bankak" class="add-btn icon-btn" onclick="addRow('bankak')">+</button>
+    <button id="save-bankak" class="save-btn" onclick="saveEdit('bankak')">حفظ</button>
+    <button id="cancel-bankak" class="cancel-btn" onclick="cancelEdit('bankak')">إلغاء</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>الرقم</th><th>المبلغ</th><th>رقم العملية</th><th>التاريخ</th><th id="th-del-bankak" class="del-col" style="display:none">حذف</th></tr></thead><tbody id="tbody-bankak"></tbody></table></div>
+  <div id="no-bankak" class="no-data">لا توجد سجلات في هذه الفترة</div>
+</div>
+
+<!-- فوري -->
+<div id="page-fawry" class="page">
+  <div class="top-row"><button class="back" onclick="goHome()">← رجوع</button><button class="date-btn" onclick="toggleDateFilter('fawry')">📅 تحديد التاريخ</button></div>
+  <h3>فوري</h3>
+  <div id="date-filter-fawry" class="date-filter">
+    <label>من</label><input type="date" id="from-fawry">
+    <label>إلى</label><input type="date" id="to-fawry">
+    <div class="filter-actions"><button class="apply-btn" onclick="applyDateFilter('fawry')">عرض السجلات</button><button class="clear-btn" onclick="clearDateFilter('fawry')">مسح الفلتر</button></div>
+  </div>
+  <div class="search-row">
+    <input id="search-fawry" type="text" inputmode="numeric" placeholder="بحث" oninput="this.value=this.value.replace(/[^0-9]/g,'');searchTable('fawry',this.value)">
+    <button id="edit-fawry" class="icon-btn" onclick="enterEdit('fawry')">✎</button>
+    <button id="add-fawry" class="add-btn icon-btn" onclick="addRow('fawry')">+</button>
+    <button id="save-fawry" class="save-btn" onclick="saveEdit('fawry')">حفظ</button>
+    <button id="cancel-fawry" class="cancel-btn" onclick="cancelEdit('fawry')">إلغاء</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>الرقم</th><th>المبلغ</th><th>رقم العملية</th><th>التاريخ</th><th id="th-del-fawry" class="del-col" style="display:none">حذف</th></tr></thead><tbody id="tbody-fawry"></tbody></table></div>
+  <div id="no-fawry" class="no-data">لا توجد سجلات في هذه الفترة</div>
+</div>
+
+<!-- ماي كاشي -->
+<div id="page-mycashi" class="page">
+  <div class="top-row"><button class="back" onclick="goHome()">← رجوع</button><button class="date-btn" onclick="toggleDateFilter('mycashi')">📅 تحديد التاريخ</button></div>
+  <h3>ماي كاشي</h3>
+  <div id="date-filter-mycashi" class="date-filter">
+    <label>من</label><input type="date" id="from-mycashi">
+    <label>إلى</label><input type="date" id="to-mycashi">
+    <div class="filter-actions"><button class="apply-btn" onclick="applyDateFilter('mycashi')">عرض السجلات</button><button class="clear-btn" onclick="clearDateFilter('mycashi')">مسح الفلتر</button></div>
+  </div>
+  <div class="search-row">
+    <input id="search-mycashi" type="text" inputmode="numeric" placeholder="بحث" oninput="this.value=this.value.replace(/[^0-9]/g,'');searchTable('mycashi',this.value)">
+    <button id="edit-mycashi" class="icon-btn" onclick="enterEdit('mycashi')">✎</button>
+    <button id="add-mycashi" class="add-btn icon-btn" onclick="addRow('mycashi')">+</button>
+    <button id="save-mycashi" class="save-btn" onclick="saveEdit('mycashi')">حفظ</button>
+    <button id="cancel-mycashi" class="cancel-btn" onclick="cancelEdit('mycashi')">إلغاء</button>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>الرقم</th><th>المبلغ</th><th>رقم العملية</th><th>التاريخ</th><th id="th-del-mycashi" class="del-col" style="display:none">حذف</th></tr></thead><tbody id="tbody-mycashi"></tbody></table></div>
+  <div id="no-mycashi" class="no-data">لا توجد سجلات في هذه الفترة</div>
+</div>
+
+<div id="overlay" class="overlay" onclick="closeMenu()"></div>
+
+<div id="sidebar" class="sidebar">
+  <div class="sidebar-top">
+    <img id="sidebarAvatarImg" class="sidebar-avatar" style="display:none">
+    <div id="sidebarAvatarPlaceholder" class="sidebar-avatar">👤</div>
+    <div id="sidebarName" class="sidebar-name">زائر</div>
+    <div id="sidebarSub" class="sidebar-sub">لم تسجل دخول بعد</div>
+  </div>
+  <div class="sidebar-menu">
+    <button onclick="openProfileFull()">👤 الملف الشخصي</button>
+    <button onclick="closeMenu()">إغلاق</button>
+  </div>
+  <div class="sidebar-bottom">
+    <button id="btnLogin" class="btn-login" onclick="openLoginFull()">تسجيل الدخول</button>
+    <button id="btnLogout" class="btn-logout" style="display:none" onclick="askLogout()">تسجيل الخروج</button>
+  </div>
+</div>
+
+<div id="profileFull" class="profile-full">
+  <div class="profile-full-top">
+    <button onclick="closeProfileFull()">← رجوع</button>
+    <h3>الملف الشخصي</h3>
+    <span style="width:60px"></span>
+  </div>
+  <div class="profile-full-body">
+    <img id="profileFullImg" class="profile-full-avatar" style="display:none">
+    <div id="profileFullPlaceholder" class="profile-full-avatar">👤</div>
+    <button class="btn-change-photo" onclick="document.getElementById('photoInput').click()">تغيير الصورة</button>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="onPhotoChange(this)">
+    <div class="profile-field">
+      <label>الاسم</label>
+      <input type="text" id="profileFullName" placeholder="اكتب اسمك">
+    </div>
+    <button class="btn-save-profile" onclick="saveProfileFull()">حفظ التعديل</button>
+  </div>
+</div>
+
+<div id="loginFull" class="login-full">
+  <div class="login-full-top">
+    <button onclick="closeLoginFull()">← رجوع</button>
+    <h3>تسجيل الدخول</h3>
+    <span style="width:60px"></span>
+  </div>
+  <div class="login-full-body">
+    <div class="login-logo">س</div>
+    <h2>أهلاً بيك في سجلاتي</h2>
+    <p class="sub">سجل دخول عشان سجلاتك تكون محفوظة</p>
+    <div class="login-field">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="loginEmail" placeholder="example@gmail.com" dir="ltr" style="text-align:left">
+    </div>
+    <div class="login-field">
+      <label>كلمة السر</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn-login-main" onclick="doLogin()">تسجيل الدخول</button>
+    <button class="forgot-link" onclick="openGoogleForgot()">نسيت كلمة السر؟</button>
+    <div class="divider">أو</div>
+    <button class="btn-google" onclick="loginWithGoogle()"><span class="g">G</span> المتابعة مع قوقل</button>
+    <p class="login-note">بالمتابعة أنت توافق على شروط الاستخدام وسياسة الخصوصية</p>
+  </div>
+</div>
+
+<div id="alertModal" class="modal">
+  <h3>تنبيه</h3>
+  <p id="alertText"></p>
+  <button onclick="closeModal('alertModal')">حسناً</button>
+</div>
+
+<div id="confirmModal" class="modal">
+  <h3>تأكيد الحذف</h3>
+  <p id="confirmText">متأكد تحذف الصف؟</p>
+  <div class="row-btns">
+    <button class="btn-no" onclick="closeModal('confirmModal')">لا</button>
+    <button class="btn-yes" onclick="confirmDelete()">نعم، حذف</button>
+  </div>
+</div>
+
+<div id="confirmLogoutModal" class="modal">
+  <h3>تأكيد تسجيل الخروج</h3>
+  <p>متأكد تريد تسجيل الخروج؟</p>
+  <div class="row-btns">
+    <button class="btn-no" onclick="closeModal('confirmLogoutModal')">إلغاء</button>
+    <button class="btn-yes" onclick="confirmLogout()">نعم، خروج</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    signOut,
+    GoogleAuthProvider,
+    signInWithPopup
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc
+  } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCg9YIzp0XO3R8_gHn9sEvaEGJ6icBcYA4",
+    authDomain: "ahmed-2-25eb5.firebaseapp.com",
+    projectId: "ahmed-2-25eb5",
+    storageBucket: "ahmed-2-25eb5.firebasestorage.app",
+    messagingSenderId: "108591502495",
+    appId: "1:108591502495:web:9f1b3b75a1f0ff670b7eaa",
+    measurementId: "G-XLQZLVV7SY"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  try { getAnalytics(app); } catch(e) {}
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const googleProvider = new GoogleAuthProvider();
+
+  let currentUser = null;
+  let data = { bankak: [], fawry: [], mycashi: [] };
+  let backup = { bankak: [], fawry: [], mycashi: [] };
+  let editMode = { bankak:false, fawry:false, mycashi:false };
+  let addMode = { bankak:false, fawry:false, mycashi:false };
+  let dateFilter = { bankak:null, fawry:null, mycashi:null };
+  let pendingDelete = null;
+  let tempPhoto = null;
+
+  function formatAmount(val){
+    let clean = String(val||'').replace(/[^0-9]/g,'');
+    if(!clean) return '';
+    return clean.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  window.onAmountInput = function(el,id,i){
+    let clean = el.value.replace(/[^0-9]/g,'');
+    el.value = formatAmount(clean);
+    updateData(id,i,'amount',clean);
+  };
+
+  function showAlert(msg){
+    document.getElementById('alertText').innerText = msg;
+    openModal('alertModal');
+  }
+
+  function refreshUserUI(){
+    let name = localStorage.getItem('user') || 'زائر';
+    let email = currentUser?.email || localStorage.getItem('userEmail') || '';
+    let photo = localStorage.getItem('userPhoto') || '';
+    let logged = !!currentUser;
+
+    document.getElementById('sidebarName').innerText = logged ? name : 'زائر';
+    document.getElementById('sidebarSub').innerText = logged ? (email || 'مسجل دخول') : 'لم تسجل دخول بعد';
+
+    let sImg = document.getElementById('sidebarAvatarImg'), sPh = document.getElementById('sidebarAvatarPlaceholder');
+    if(photo){ sImg.src = photo; sImg.style.display = 'block'; sPh.style.display = 'none'; }
+    else { sImg.style.display = 'none'; sPh.style.display = 'block'; }
+
+    let pImg = document.getElementById('profileFullImg'), pPh = document.getElementById('profileFullPlaceholder');
+    if(photo){ pImg.src = photo; pImg.style.display = 'block'; pPh.style.display = 'none'; }
+    else { pImg.style.display = 'none'; pPh.style.display = 'block'; }
+
+    document.getElementById('profileFullName').value = logged ? name : '';
+    document.getElementById('btnLogin').style.display = logged ? 'none' : 'block';
+    document.getElementById('btnLogout').style.display = logged ? 'block' : 'none';
+    document.getElementById('loginWarning').classList.toggle('show', !logged);
+  }
+
+  async function loadUserCloudData(uid){
+    try {
+      const snap = await getDoc(doc(db, 'users', uid));
+      if(snap.exists()){
+        const d = snap.data();
+        data = {
+          bankak: Array.isArray(d.bankak) ? d.bankak : [],
+          fawry: Array.isArray(d.fawry) ? d.fawry : [],
+          mycashi: Array.isArray(d.mycashi) ? d.mycashi : []
+        };
+        if(d.profileName){ localStorage.setItem('user', d.profileName); }
+        if(d.profilePhoto){ localStorage.setItem('userPhoto', d.profilePhoto); }
+      } else {
+        data = { bankak: [], fawry: [], mycashi: [] };
+      }
+      ['bankak','fawry','mycashi'].forEach(id => render(id));
+      refreshUserUI();
+    } catch(err){
+      console.error(err);
+      showAlert('تعذر تحميل البيانات من السحابة');
+    }
+  }
+
+  async function saveUserCloudData(sectionId){
+    if(!currentUser){
+      showAlert('سجل دخول أولاً عشان تتحفظ بياناتك في السحابة');
+      return false;
+    }
+    try {
+      const payload = {
+        [sectionId]: data[sectionId],
+        profileName: localStorage.getItem('user') || currentUser.displayName || 'مستخدم',
+        updatedAt: new Date().toISOString()
+      };
+      const photo = localStorage.getItem('userPhoto') || '';
+      if(photo && photo.length < 700000){
+        payload.profilePhoto = photo;
+      }
+      await setDoc(doc(db, 'users', currentUser.uid), payload, { merge: true });
+      return true;
+    } catch(err){
+      console.error(err);
+      showAlert('حدث خطأ أثناء الحفظ في Firebase');
+      return false;
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if(user){
+      const defaultName = localStorage.getItem('user') || user.displayName || (user.email ? user.email.split('@')[0] : 'مستخدم');
+      localStorage.setItem('user', defaultName);
+      if(user.email) localStorage.setItem('userEmail', user.email);
+      refreshUserUI();
+      await loadUserCloudData(user.uid);
+    } else {
+      data = { bankak: [], fawry: [], mycashi: [] };
+      ['bankak','fawry','mycashi'].forEach(id => render(id));
+      refreshUserUI();
+    }
+  });
+
+  window.openProfileFull = function(){ closeMenu(); refreshUserUI(); document.getElementById('profileFull').classList.add('show'); };
+  window.closeProfileFull = function(){ document.getElementById('profileFull').classList.remove('show'); };
+
+  window.onPhotoChange = function(input){
+    let file = input.files[0]; if(!file) return;
+    let reader = new FileReader();
+    reader.onload = function(e){
+      tempPhoto = e.target.result;
+      let pImg = document.getElementById('profileFullImg');
+      pImg.src = tempPhoto;
+      pImg.style.display = 'block';
+      document.getElementById('profileFullPlaceholder').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.saveProfileFull = async function(){
+    let name = document.getElementById('profileFullName').value.trim();
+    if(!name){ showAlert('اكتب الاسم أولاً'); return; }
+    localStorage.setItem('user', name);
+    if(tempPhoto) localStorage.setItem('userPhoto', tempPhoto);
+    tempPhoto = null;
+    refreshUserUI();
+    closeProfileFull();
+    if(currentUser){
+      await saveUserCloudData('bankak');
+    }
+    showAlert('تم حفظ الملف الشخصي');
+  };
+
+  window.openLoginFull = function(){ closeMenu(); document.getElementById('loginFull').classList.add('show'); };
+  window.closeLoginFull = function(){ document.getElementById('loginFull').classList.remove('show'); };
+  window.openGoogleForgot = function(){ window.open('https://accounts.google.com/signin/recovery','_blank'); };
+
+  window.doLogin = async function(){
+    let email = document.getElementById('loginEmail').value.trim();
+    let pass = document.getElementById('loginPass').value;
+    if(!email){ showAlert('اكتب البريد الإلكتروني أولاً'); return; }
+    if(!email.includes('@')){ showAlert('البريد الإلكتروني غير صحيح'); return; }
+    if(!pass){ showAlert('اكتب كلمة السر'); return; }
+    if(pass.length < 6){ showAlert('كلمة السر يجب أن تكون 6 أحرف أو أكثر'); return; }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      document.getElementById('loginEmail').value = '';
+      document.getElementById('loginPass').value = '';
+      closeLoginFull();
+      showAlert('تم تسجيل الدخول بنجاح');
+    } catch(err){
+      if(err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential'){
+        try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          document.getElementById('loginEmail').value = '';
+          document.getElementById('loginPass').value = '';
+          closeLoginFull();
+          showAlert('تم إنشاء حسابك وتسجيل الدخول بنجاح');
+        } catch(createErr){
+          showAlert('تعذر تسجيل الدخول: تأكد من البريد أو كلمة السر');
+        }
+      } else {
+        showAlert('تعذر تسجيل الدخول: ' + err.message);
+      }
+    }
+  };
+
+  window.loginWithGoogle = async function(){
+    try {
+      const res = await signInWithPopup(auth, googleProvider);
+      if(res.user?.displayName) localStorage.setItem('user', res.user.displayName);
+      closeLoginFull();
+      showAlert('تم تسجيل الدخول بقوقل بنجاح');
+    } catch(err){
+      showAlert('تعذر تسجيل الدخول عبر قوقل');
+    }
+  };
+
+  window.askLogout = function(){ closeMenu(); openModal('confirmLogoutModal'); };
+  window.confirmLogout = async function(){
+    closeModal('confirmLogoutModal');
+    await signOut(auth);
+    localStorage.removeItem('user');
+    localStorage.removeItem('userEmail');
+    refreshUserUI();
+    showAlert('تم تسجيل الخروج');
+  };
+
+  window.openApp = function(id){
+    document.getElementById('home').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+  };
+
+  window.goHome = function(){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('home').style.display = 'block';
+  };
+
+  function render(id){
+    let tbody = document.getElementById('tbody-' + id);
+    tbody.innerHTML = '';
+    document.getElementById('th-del-' + id).style.display = editMode[id] ? '' : 'none';
+    data[id].forEach((row,i) => {
+      let tr = document.createElement('tr');
+      if(row.isNew) tr.classList.add('new-row');
+      let canEdit = editMode[id] || row.isNew;
+      let delTd = editMode[id] ? `<td><button class="del-btn" onclick="askDelete('${id}',${i})">حذف</button></td>` : '';
+      tr.innerHTML = `<td>${i+1}</td>
+      <td><input type="text" inputmode="numeric" value="${formatAmount(row.amount)}" ${canEdit?'':'disabled'} oninput="onAmountInput(this,'${id}',${i})"></td>
+      <td><input type="text" inputmode="numeric" value="${row.op||''}" ${canEdit?'':'disabled'} oninput="this.value=this.value.replace(/[^0-9]/g,'');updateData('${id}',${i},'op',this.value)"></td>
+      <td><input type="date" value="${row.date||''}" ${canEdit?'':'disabled'} oninput="updateData('${id}',${i},'date',this.value)"></td>${delTd}`;
+      tbody.appendChild(tr);
+    });
+    applyCurrentFilter(id);
+  }
+
+  window.updateData = function(id,i,key,val){ data[id][i][key] = val; };
+  window.askDelete = function(id,i){ pendingDelete = {id,i}; openModal('confirmModal'); };
+  window.confirmDelete = function(){
+    if(pendingDelete){
+      data[pendingDelete.id].splice(pendingDelete.i,1);
+      render(pendingDelete.id);
+    }
+    pendingDelete = null;
+    closeModal('confirmModal');
+  };
+
+  function updateButtons(id){
+    let isActive = editMode[id] || addMode[id];
+    document.getElementById('search-' + id).style.display = isActive ? 'none' : 'block';
+    document.getElementById('edit-' + id).style.display = isActive ? 'none' : 'flex';
+    document.getElementById('add-' + id).style.display = 'flex';
+    document.getElementById('save-' + id).classList.toggle('show', isActive);
+    document.getElementById('cancel-' + id).classList.toggle('show', isActive);
+  }
+
+  window.enterEdit = function(id){
+    backup[id] = JSON.parse(JSON.stringify(data[id]));
+    editMode[id] = true;
+    addMode[id] = false;
+    render(id);
+    updateButtons(id);
+  };
+
+  window.saveEdit = async function(id){
+    data[id].forEach(r => { delete r.isNew; });
+    const ok = await saveUserCloudData(id);
+    if(!ok) return;
+    editMode[id] = false;
+    addMode[id] = false;
+    document.getElementById('search-' + id).value = '';
+    render(id);
+    updateButtons(id);
+    showAlert('تم حفظ السجلات بنجاح');
+  };
+
+  window.cancelEdit = function(id){
+    data[id] = JSON.parse(JSON.stringify(backup[id]));
+    editMode[id] = false;
+    addMode[id] = false;
+    document.getElementById('search-' + id).value = '';
+    render(id);
+    updateButtons(id);
+  };
+
+  window.addRow = function(id){
+    if(!editMode[id] && !addMode[id]){
+      backup[id] = JSON.parse(JSON.stringify(data[id]));
+      addMode[id] = true;
+      updateButtons(id);
+    }
+    let today = new Date().toISOString().slice(0,10);
+    data[id].push({amount:'',op:'',date:today,isNew:true});
+    render(id);
+  };
+
+  window.toggleDateFilter = function(id){ document.getElementById('date-filter-' + id).classList.toggle('show'); };
+  window.applyDateFilter = function(id){
+    let from = document.getElementById('from-' + id).value;
+    let to = document.getElementById('to-' + id).value;
+    if(!from || !to){ showAlert('اختر من وإلى أولاً'); return; }
+    if(from > to){ showAlert('تاريخ البداية أكبر من النهاية'); return; }
+    dateFilter[id] = {from,to};
+    document.getElementById('search-' + id).value = '';
+    applyCurrentFilter(id);
+  };
+  window.clearDateFilter = function(id){
+    dateFilter[id] = null;
+    document.getElementById('from-' + id).value = '';
+    document.getElementById('to-' + id).value = '';
+    document.getElementById('search-' + id).value = '';
+    applyCurrentFilter(id);
+  };
+
+  function applyCurrentFilter(id){
+    let rows = document.querySelectorAll('#tbody-' + id + ' tr');
+    let visible = 0;
+    rows.forEach((r,i) => {
+      let d = data[id][i] ? data[id][i].date : '';
+      let show = true;
+      if(dateFilter[id]){
+        if(!d || d < dateFilter[id].from || d > dateFilter[id].to) show = false;
+      }
+      r.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    document.getElementById('no-' + id).style.display = (visible === 0 && data[id].length > 0) ? 'block' : 'none';
+  }
+
+  window.searchTable = function(id,val){
+    dateFilter[id] = null;
+    let rows = document.querySelectorAll('#tbody-' + id + ' tr');
+    rows.forEach((r,i) => {
+      let op = data[id][i] ? data[id][i].op : '';
+      if(!val || op.includes(val)) r.style.display = '';
+      else r.style.display = 'none';
+    });
+  };
+
+  document.getElementById('menuBtn').onclick = () => {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('show');
+  };
+  window.closeMenu = function(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+  };
+  window.openModal = function(id){ document.getElementById(id).classList.add('show'); };
+  window.closeModal = function(id){ document.getElementById(id).classList.remove('show'); };
+
+  refreshUserUI();
+  ['bankak','fawry','mycashi'].forEach(id => { render(id); updateButtons(id); });
+</script>
+</body>
+</html>
